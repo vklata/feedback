@@ -1,0 +1,229 @@
+<!-- STEP 1 -->
+
+<div class="overlay" *ngIf="currentStep === 1">
+  <div class="modal">
+    <img
+      src="https://vedantaschoolerp.com/img/core-img/logo.png"
+      class="logo"
+      alt="Logo"
+    />
+
+    <h2>Welcome!</h2>
+
+    <p *ngIf="isLoading" class="loading">Fetching user details...</p>
+
+    <div class="form">
+      <div class="field">
+        <input
+          type="text"
+          [(ngModel)]="form.name"
+          (ngModelChange)="saveToLocalStorage(); clearError('name')"
+          [disabled]="isLoading"
+          placeholder="Enter Your Name"
+        />
+
+        <p class="error" *ngIf="errors.name">
+          {{ errors.name }}
+        </p>
+      </div>
+
+      <div class="field">
+        <input
+          type="tel"
+          maxlength="10"
+          [(ngModel)]="form.phone"
+          (ngModelChange)="saveToLocalStorage(); clearError('phone')"
+          [disabled]="isLoading"
+          placeholder="Enter Phone Number"
+        />
+
+        <p class="error" *ngIf="errors.phone">
+          {{ errors.phone }}
+        </p>
+      </div>
+
+      <div class="field">
+        <input
+          type="email"
+          [(ngModel)]="form.email"
+          (ngModelChange)="saveToLocalStorage(); clearError('email')"
+          [disabled]="isLoading"
+          placeholder="Enter Email Address"
+        />
+
+        <p class="error" *ngIf="errors.email">
+          {{ errors.email }}
+        </p>
+      </div>
+
+      <div class="field">
+        <select
+          [(ngModel)]="form.role"
+          (ngModelChange)="saveToLocalStorage(); clearError('role')"
+          [disabled]="isLoading"
+        >
+          <option value="">Select Role</option>
+
+          <option value="Admin">Admin</option>
+
+          <option value="Teacher">Teacher</option>
+
+          <option value="Parent">Parent</option>
+          <option value="Student">Student</option>
+        </select>
+
+        <p class="error" *ngIf="errors.role">
+          {{ errors.role }}
+        </p>
+      </div>
+
+      <div class="field">
+        <input
+          type="text"
+          [(ngModel)]="form.organization"
+          (ngModelChange)="saveToLocalStorage(); clearError('organization')"
+          [disabled]="isLoading"
+          placeholder="Enter Organization Name"
+        />
+
+        <p class="error" *ngIf="errors.organization">
+          {{ errors.organization }}
+        </p>
+      </div>
+    </div>
+
+    <button class="next-btn" (click)="next()" [disabled]="isLoading">
+      Save & Continue
+    </button>
+  </div>
+</div>
+
+<!-- STEP 2 -->
+
+<div class="overlay" *ngIf="currentStep === 2">
+  <div class="bg-shapes">
+    <span></span>
+    <span></span>
+  </div>
+
+  <div class="modal">
+    <div class="logo-container">
+      <img
+        src="https://vedantaschoolerp.com/img/core-img/logo.png"
+        class="logo"
+      />
+    </div>
+
+    <h2>Monthly Feedback</h2>
+
+    <p *ngIf="isLoading">Loading questions...</p>
+
+    <p *ngIf="errorMessage" class="error">
+      {{ errorMessage }}
+    </p>
+
+    <!-- QUESTIONS -->
+
+    <div
+      *ngFor="let q of questions; trackBy: trackByQuestion"
+      class="question-box"
+    >
+      <p class="question">
+        <strong>
+          {{ q.SurveyQuestion }}
+        </strong>
+      </p>
+
+      <!-- RATING -->
+
+      <div *ngIf="q.inputType === 'rating'">
+        <div class="stars">
+          <span
+            *ngFor="let opt of q.options"
+            (click)="
+              answers[q.UserQuestionID] = +opt; clearError(q.UserQuestionID)
+            "
+            [class.active]="answers[q.UserQuestionID] >= +opt"
+          >
+            ★
+          </span>
+        </div>
+      </div>
+
+      <!-- RADIO -->
+
+      <div *ngIf="q.inputType === 'radio'">
+        <div class="radio-group">
+          <label *ngFor="let opt of q.options">
+            <input
+              type="radio"
+              [value]="opt"
+              [(ngModel)]="answers[q.UserQuestionID]"
+              (ngModelChange)="clearError(q.UserQuestionID)"
+            />
+
+            {{ opt }}
+          </label>
+        </div>
+      </div>
+
+      <!-- TEXT -->
+
+      <div *ngIf="q.inputType === 'text'">
+        <input
+          type="text"
+          placeholder="Enter the text"
+          [(ngModel)]="answers[q.UserQuestionID]"
+          (ngModelChange)="clearError(q.UserQuestionID)"
+        />
+      </div>
+
+      <!-- DROPDOWN -->
+
+      <div *ngIf="q.inputType === 'dropdown'">
+        <select
+          [(ngModel)]="answers[q.UserQuestionID]"
+          (ngModelChange)="clearError(q.UserQuestionID)"
+        >
+          <option value="">Select</option>
+
+          <option *ngFor="let opt of q.options" [value]="opt">
+            {{ opt }}
+          </option>
+        </select>
+      </div>
+
+      <p class="error-msg" *ngIf="errors[q.UserQuestionID]">
+        {{ errors[q.UserQuestionID] }}
+      </p>
+    </div>
+
+    <div class="btn-group">
+      <button class="submit" (click)="submit()">Submit</button>
+
+      <button class="later" (click)="remindLater()">Remind Me Later</button>
+    </div>
+  </div>
+</div>
+
+<!-- STEP 3 -->
+
+<div class="container" *ngIf="currentStep === 3">
+  <div class="card">
+    <div class="checkmark">✔</div>
+
+    <h1 *ngIf="thankyouStatus === 'success'">
+      Feedback Submitted Successfully
+    </h1>
+
+    <h1 *ngIf="thankyouStatus === 'already'">Already Submitted</h1>
+
+    <p *ngIf="thankyouStatus === 'success'">
+      Thank you for sharing your valuable feedback.
+    </p>
+
+    <p *ngIf="thankyouStatus === 'already'">
+      You have already submitted feedback for this month.
+    </p>
+  </div>
+</div>
